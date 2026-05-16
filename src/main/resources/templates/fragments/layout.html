@@ -1,0 +1,26 @@
+<!doctype html>
+<!-- Fragment commun réutilisé par toutes les pages : head et navigation. -->
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${title} + ' · DoctoratFlow Pro'">DoctoratFlow Pro</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+  <script defer th:src="@{/js/app.js}"></script>
+</head>
+<!-- Début du corps de la page visible par l'utilisateur. -->
+<body>
+<nav th:fragment="nav" class="topbar">
+  <a class="brand" th:href="@{/dashboard}"><span class="logo">DF</span><span><b>DoctoratFlow</b><small>Portail PED</small></span></a>
+  <div class="navlinks">
+    <a th:href="@{/dashboard}">Vue globale</a>
+    <a th:href="@{/candidate}" sec:authorize="hasRole('CANDIDATE')">Espace doctorant</a>
+    <a th:href="@{/director}" sec:authorize="hasRole('DIRECTOR')">Encadrement</a>
+    <a th:href="@{/admin}" sec:authorize="hasRole('ADMIN')">Administration</a>
+    <!-- Formulaire envoyé au contrôleur Spring correspondant. -->
+<form th:action="@{/logout}" method="post"><!-- Bouton d'action, parfois protégé par une confirmation JavaScript. -->
+<button class="secondary">Déconnexion</button></form>
+  </div>
+</nav>
+</body>
+</html>

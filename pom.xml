@@ -1,0 +1,83 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <!-- Version du modèle Maven utilisé par le fichier pom.xml. -->
+    <modelVersion>4.0.0</modelVersion>
+    <!-- Parent Spring Boot : il fournit les versions compatibles des dépendances. -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.3.5</version>
+        <relativePath/>
+    </parent>
+    <!-- Identité Maven du projet. -->
+    <groupId>com.example</groupId>
+    <artifactId>doctorat-portal</artifactId>
+    <version>1.0.0</version>
+    <name>Portail de suivi du doctorat</name>
+    <description>Application Spring Boot / Thymeleaf / PostgreSQL pour le suivi doctoral</description>
+    <!-- Propriétés globales du build. -->
+    <properties>
+        <java.version>17</java.version>
+    </properties>
+    <!-- Dépendances nécessaires pour compiler et lancer le projet. -->
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+            <!-- Starter web : contrôleurs MVC, serveur Tomcat et gestion HTTP. -->
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-thymeleaf</artifactId>
+            <!-- Thymeleaf sert à générer les pages HTML côté serveur. -->
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+            <!-- JPA/Hibernate permet de manipuler la base via les entités et repositories. -->
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+            <!-- Spring Security gère la connexion, les rôles et la protection des URL. -->
+        </dependency>
+        <dependency>
+            <groupId>org.thymeleaf.extras</groupId>
+            <artifactId>thymeleaf-extras-springsecurity6</artifactId>
+            <!-- Extension Thymeleaf pour afficher/cacher des éléments selon le rôle connecté. -->
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+            <!-- Validation des champs avec @NotBlank, @Email, etc. -->
+        </dependency>
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <!-- Driver PostgreSQL pour utiliser une vraie base relationnelle. -->
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <!-- Base H2 locale utilisée en mode dev et démonstration. -->
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <!-- Dépendance de test fournie par Spring Boot. -->
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+    <!-- Configuration de construction du projet Maven. -->
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <!-- Plugin qui permet de lancer et empaqueter l'application Spring Boot. -->
+            </plugin>
+        </plugins>
+    </build>
+</project>

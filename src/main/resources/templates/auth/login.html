@@ -1,0 +1,28 @@
+<!doctype html>
+<!-- Page de connexion sécurisée du portail. -->
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<!-- Le head est récupéré depuis le fragment commun pour éviter la répétition. -->
+<head th:replace="~{fragments/layout :: head('Connexion')}"></head>
+<!-- Début du corps de la page visible par l'utilisateur. -->
+<body class="auth">
+<div class="auth-card">
+  <div class="brand" style="margin-bottom:24px"><span class="logo">DF</span><span><b>DoctoratFlow Pro</b><small>Portail de suivi du doctorat</small></span></div>
+  <h1>Connexion sécurisée</h1>
+  <p class="muted">Plateforme centralisée pour l'inscription, la réinscription, la validation administrative et la soutenance.</p>
+  <p class="success" th:if="${success}" th:text="${success}"></p>
+  <p class="error" th:if="${param.error}">Email ou mot de passe incorrect.</p>
+  <p class="success" th:if="${param.logout}">Vous êtes déconnecté.</p>
+  <!-- Formulaire envoyé au contrôleur Spring correspondant. -->
+<form th:action="@{/login}" method="post" class="form">
+    <label>Email institutionnel</label><!-- Champ de saisie lié au formulaire. -->
+<input name="username" type="email" placeholder="exemple@doctorat.ma" required autofocus>
+    <label>Mot de passe</label><!-- Champ de saisie lié au formulaire. -->
+<input name="password" type="password" placeholder="••••••••" required>
+    <!-- Bouton d'action, parfois protégé par une confirmation JavaScript. -->
+<button class="primary">Entrer dans le portail</button>
+  </form>
+  <div class="demo"><b>Comptes prêts pour la démonstration</b><br>Admin : admin@doctorat.ma / admin123<br>Directeur : directeur@doctorat.ma / directeur123<br>Doctorant : doctorant@doctorat.ma / doctorant123</div>
+  <a class="muted" th:href="@{/register}">Créer un nouveau compte doctorant →</a>
+</div>
+</body>
+</html>

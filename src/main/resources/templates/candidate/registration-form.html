@@ -1,0 +1,35 @@
+<!doctype html>
+<!-- Formulaire d'inscription ou de réinscription. --><html lang="fr" xmlns:th="http://www.thymeleaf.org"><!-- Le head est récupéré depuis le fragment commun pour éviter la répétition. -->
+<head th:replace="~{fragments/layout :: head('Dossier inscription')}"></head><!-- Début du corps de la page visible par l'utilisateur. -->
+<body><div th:replace="~{fragments/layout :: nav}"></div><main class="container narrow">
+<!-- Bandeau principal de la page avec le titre et les indicateurs importants. -->
+<section class="hero"><div><span class="eyebrow">📌 Nouveau dossier</span><h1>Dossier doctoral</h1><p>Inscription ou réinscription annuelle avec pièces justificatives, directeur de thèse et contrôle automatique des règles PED.</p></div></section>
+<!-- Grille à deux colonnes pour organiser les formulaires et les listes. -->
+<div class="grid-2">
+<!-- Formulaire envoyé au contrôleur Spring correspondant. -->
+<form th:action="@{/candidate/registration}" th:object="${application}" method="post" enctype="multipart/form-data" class="form card">
+  <div class="form-card-title"><h2>Informations du dossier</h2><span class="pill ok">Workflow PED</span></div>
+  <div class="field-grid"><div><label>Type de dossier</label><!-- Liste de choix alimentée par les données du contrôleur. -->
+<select th:field="*{type}"><option th:each="t : ${types}" th:value="${t}" th:text="${t.label}"></option></select></div><div><label>Campagne active</label><!-- Liste de choix alimentée par les données du contrôleur. -->
+<select name="campaignId"><option value="">-- Choisir --</option><option th:each="c : ${campaigns}" th:value="${c.id}" th:text="${c.name}"></option></select></div></div>
+  <label>Sujet de thèse</label><!-- Champ de saisie lié au formulaire. -->
+<input th:field="*{thesisSubject}" placeholder="Titre provisoire ou sujet de recherche" required>
+  <div class="field-grid"><div><label>Directeur de thèse</label><!-- Liste de choix alimentée par les données du contrôleur. -->
+<select name="directorId" required><option th:each="d : ${directors}" th:value="${d.id}" th:text="${d.fullName}"></option></select></div><div><label>Diplôme d'accès</label><!-- Champ de saisie lié au formulaire. -->
+<input th:field="*{diploma}" placeholder="Master, Ingénieur..."></div></div>
+  <div class="field-grid"><div><label>Date inscription initiale</label><!-- Champ de saisie lié au formulaire. -->
+<input th:field="*{initialEnrollmentDate}" type="date" required></div><div><label>Collaboration / laboratoire</label><input th:field="*{collaboration}" placeholder="Laboratoire, co-direction, entreprise..."></div></div>
+  <label class="check"><span>Dérogation PED exceptionnelle</span><input th:field="*{exceptionalDerogation}" type="checkbox" style="width:auto"></label>
+  <div class="smart-note">Après 3 ans, une réinscription nécessite une dérogation. À partir de 6 ans, le système affiche une alerte de durée maximale.</div>
+  <label>Message / note du candidat</label><textarea th:field="*{candidateNote}" placeholder="Informations utiles pour le directeur ou l'administration"></textarea>
+  <h3>Pièces justificatives</h3>
+  <div class="upload-grid">
+    <label class="upload-zone">Diplôme PDF/JPG/PNG<input type="file" name="diplomaFile" accept="application/pdf,image/*"><span class="file-name">Aucun fichier sélectionné</span></label>
+    <label class="upload-zone">CV PDF/JPG/PNG<input type="file" name="cvFile" accept="application/pdf,image/*"><span class="file-name">Aucun fichier sélectionné</span></label>
+    <label class="upload-zone">Lettre de motivation<input type="file" name="motivationFile" accept="application/pdf,image/*"><span class="file-name">Aucun fichier sélectionné</span></label>
+  </div>
+  <!-- Bouton d'action, parfois protégé par une confirmation JavaScript. -->
+<button class="primary">Soumettre le dossier</button>
+</form>
+<aside class="card sticky-side"><h2>Contrôle qualité</h2><div class="workflow"><div class="workflow-step done"><b>1. Saisie</b><span class="muted">Sujet, directeur, diplôme</span></div><div class="workflow-step done"><b>2. Pièces</b><span class="muted">PDF, JPG ou PNG</span></div><div class="workflow-step"><b>3. Règles</b><span class="muted">3 ans + dérogation</span></div><div class="workflow-step"><b>4. Validation</b><span class="muted">Directeur puis administration</span></div></div><p class="muted">Cette page reste dans le cahier de charge mais présente le dépôt comme un vrai portail professionnel.</p></aside>
+</div></main></body></html>

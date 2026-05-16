@@ -1,0 +1,86 @@
+<!doctype html>
+<!-- Tableau de bord du doctorant avec ses dossiers et soutenances. -->
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<!-- Le head est récupéré depuis le fragment commun pour éviter la répétition. -->
+<head th:replace="~{fragments/layout :: head('Espace doctorant')}"></head>
+<!-- Début du corps de la page visible par l'utilisateur. -->
+<body><div th:replace="~{fragments/layout :: nav}"></div><main class="container">
+<!-- Bandeau principal de la page avec le titre et les indicateurs importants. -->
+<section class="hero">
+  <div>
+    <span class="eyebrow">🎓 Tableau de bord doctorant</span>
+    <h1>Bonjour, <span th:text="${user.fullName}">Doctorant</span></h1>
+    <p>Un cockpit clair pour piloter l'inscription, la réinscription, la validation directeur, le contrôle administratif et la soutenance sans perdre le fil.</p>
+    <div class="actions"><a class="btn" th:href="@{/candidate/registration/new}">＋ Déposer inscription</a><a class="btn secondary" th:href="@{/candidate/defense/new}">🎤 Demander soutenance</a></div>
+  </div>
+  <!-- Petites statistiques affichées à droite du bandeau. -->
+<div class="hero-kpis">
+    <div class="mini"><b th:text="${#lists.size(applications)}">0</b><span>Dossiers déposés</span></div>
+    <div class="mini"><b th:text="${#lists.size(defenses)}">0</b><span>Demandes de soutenance</span></div>
+    <div class="mini"><b>3→6</b><span>Règles durée PED</span></div>
+    <div class="mini"><b>2/2/200</b><span>Seuil soutenance</span></div>
+  </div>
+</section>
+
+<div class="workflow">
+  <div class="workflow-step done"><b>Dépôt</b><span class="muted">Formulaire + pièces</span></div>
+  <div class="workflow-step done"><b>Avis directeur</b><span class="muted">Validation scientifique</span></div>
+  <div class="workflow-step"><b>Administration</b><span class="muted">Conformité PED</span></div>
+  <div class="workflow-step"><b>Soutenance</b><span class="muted">Jury + planification</span></div>
+</div>
+
+<div class="metric-strip">
+  <div class="metric"><span>Circuit</span><strong>3 étapes</strong><small class="muted">doctorant → directeur → admin</small></div>
+  <div class="metric"><span>Réinscription</span><strong>3 ans</strong><small class="muted">dérogation PED après</small></div>
+  <div class="metric"><span>Durée maximale</span><strong>6 ans</strong><small class="muted">alerte automatique</small></div>
+  <div class="metric"><span>Soutenance</span><strong>2/2/200</strong><small class="muted">articles, conférences, heures</small></div>
+</div>
+
+<!-- Barre de titre et de recherche pour filtrer les données affichées. -->
+<div class="toolbar">
+  <div><h2>Mes dossiers d'inscription / réinscription</h2><p class="muted">Suivi visuel des validations et blocages.</p></div>
+  <div class="row-actions"><div class="searchbox"><!-- Champ de saisie lié au formulaire. -->
+<input data-filter-target="#applications-list" placeholder="Rechercher un sujet, statut, directeur..."></div><a class="btn secondary" th:href="@{/candidate/registration/new}">Nouveau dossier</a></div>
+</div>
+<div id="applications-list" class="grid">
+  <!-- Carte affichant un élément métier : dossier, soutenance ou action. -->
+<article class="card feature" data-filter-item th:each="a : ${applications}">
+    <div class="actions" style="justify-content:space-between"><span class="kicker" th:text="${a.type.label}">Inscription</span><span th:class="|badge status-${#strings.toLowerCase(a.status.name())}|" th:text="${a.status.label}"></span></div>
+    <h3 th:text="${a.thesisSubject}">Sujet</h3>
+    <p class="muted">Directeur : <b th:text="${a.director != null ? a.director.fullName : 'Non affecté'}"></b></p>
+    <div class="progress"><span th:style="${a.status.name() == 'DRAFT' ? 'width:15%' : (a.status.name() == 'SUBMITTED' ? 'width:35%' : (a.status.name() == 'DIRECTOR_APPROVED' ? 'width:65%' : (a.status.name() == 'ADMIN_VALIDATED' ? 'width:100%' : 'width:50%')))}"></span></div>
+    <div class="checklist">
+      <div class="check"><span>Année doctorale</span><span class="pill warn" th:text="${a.doctoratYear} + 'e année'"></span></div>
+      <div class="check"><span>Durée maximale</span><span th:class="${a.maxDurationAlert ? 'pill no' : 'pill ok'}" th:text="${a.maxDurationAlert ? 'Alerte' : 'OK'}"></span></div>
+      <div class="check"><span>Réinscription</span><span th:class="${a.renewalBlocked ? 'pill no' : 'pill ok'}" th:text="${a.renewalBlocked ? 'Bloquée' : 'Conforme'}"></span></div>
+    </div>
+    <div class="smart-note" th:if="${a.adminNote != null and !#strings.isEmpty(a.adminNote)}" th:text="${a.adminNote}"></div>
+    <a class="btn secondary" th:href="@{/candidate/registration/{id}(id=${a.id})}">Voir le dossier</a>
+  </article>
+  <div th:if="${#lists.isEmpty(applications)}" class="empty-state"><div><h3>Aucun dossier pour le moment</h3><p>Commence par déposer ton dossier d'inscription ou de réinscription.</p><a class="btn" th:href="@{/candidate/registration/new}">Déposer maintenant</a></div></div>
+</div>
+
+<!-- Barre de titre et de recherche pour filtrer les données affichées. -->
+<div class="toolbar">
+  <div><h2>Mes demandes de soutenance</h2><p class="muted">Contrôle automatique des conditions avant autorisation finale.</p></div>
+  <div class="row-actions"><div class="searchbox"><!-- Champ de saisie lié au formulaire. -->
+<input data-filter-target="#defenses-list" placeholder="Rechercher une soutenance..."></div><a class="btn secondary" th:href="@{/candidate/defense/new}">Nouvelle demande</a></div>
+</div>
+<div id="defenses-list" class="grid">
+  <!-- Carte affichant un élément métier : dossier, soutenance ou action. -->
+<article class="card" data-filter-item th:each="d : ${defenses}">
+    <div class="actions" style="justify-content:space-between"><span class="kicker">Soutenance</span><span th:class="|badge status-${#strings.toLowerCase(d.status.name())}|" th:text="${d.status.label}"></span></div>
+    <h3 th:text="${d.thesisTitle}">Titre</h3>
+    <div class="checklist">
+      <div class="check"><span>Articles Q1/Q2</span><span th:class="${d.missingArticles == 0 ? 'pill ok' : 'pill no'}" th:text="${d.journalQ12Articles} + '/2'"></span></div>
+      <div class="check"><span>Conférences</span><span th:class="${d.missingConferences == 0 ? 'pill ok' : 'pill no'}" th:text="${d.conferences} + '/2'"></span></div>
+      <div class="check"><span>Formation</span><span th:class="${d.missingTrainingHours == 0 ? 'pill ok' : 'pill no'}" th:text="${d.trainingHours} + '/200h'"></span></div>
+    </div>
+    <p class="success" th:if="${d.prerequisitesMet()}">Prérequis académiques satisfaits.</p>
+    <p class="warning" th:unless="${d.prerequisitesMet()}">Demande conservée en brouillon tant que les prérequis sont incomplets.</p>
+    <a class="btn secondary" th:href="@{/candidate/defense/{id}(id=${d.id})}">Voir la soutenance</a>
+  </article>
+  <div th:if="${#lists.isEmpty(defenses)}" class="empty-state"><div><h3>Aucune demande de soutenance</h3><p>Le module est prêt quand tes prérequis sont atteints.</p></div></div>
+</div>
+<p class="footer-note">DoctoratFlow</p>
+</main></body></html>

@@ -1,0 +1,28 @@
+<!doctype html>
+<!-- Tableau de bord du directeur pour suivre les dossiers affectés. -->
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<!-- Le head est récupéré depuis le fragment commun pour éviter la répétition. -->
+<head th:replace="~{fragments/layout :: head('Espace directeur')}"></head>
+<!-- Début du corps de la page visible par l'utilisateur. -->
+<body><div th:replace="~{fragments/layout :: nav}"></div><main class="container">
+<!-- Bandeau principal de la page avec le titre et les indicateurs importants. -->
+<section class="hero"><div><span class="eyebrow">🧑‍ Pilotage scientifique</span><h1>Espace encadrant</h1><p>Validez les dossiers, émettez un avis scientifique, proposez les rapporteurs et composez le jury de soutenance.</p></div><!-- Petites statistiques affichées à droite du bandeau. -->
+<div class="hero-kpis"><div class="mini"><b th:text="${#lists.size(applications)}">0</b><span>Dossiers suivis</span></div><div class="mini"><b th:text="${#lists.size(defenses)}">0</b><span>Soutenances suivies</span></div></div></section>
+<!-- Cartes de statistiques/règles métier pour résumer les informations importantes. -->
+<div class="stats"><div class="stat"><small>Étape 1</small><strong>Avis</strong><span class="muted">favorable ou refus motivé</span></div><div class="stat"><small>Étape 2</small><strong>Jury</strong><span class="muted">rapporteurs et examinateurs</span></div><div class="stat"><small>Étape 3</small><strong>Admin</strong><span class="muted">contrôle et planification</span></div></div>
+<!-- Barre de titre et de recherche pour filtrer les données affichées. -->
+<div class="toolbar"><div><h2>Dossiers d'inscription à examiner</h2><p class="muted">Le directeur intervient avant la validation administrative.</p></div><div class="searchbox"><!-- Champ de saisie lié au formulaire. -->
+<input data-filter-target="#director-apps" placeholder="Rechercher doctorant, sujet, statut..."></div></div>
+<!-- Tableau principal : les lignes sont remplies dynamiquement par Thymeleaf. -->
+<div class="table-card" id="director-apps"><table><thead><tr><th>Doctorant</th><th>Sujet</th><th>Type</th><th>Statut</th><th>Avis</th></tr></thead><tbody><tr data-filter-item th:each="a : ${applications}"><td><b th:text="${a.candidate.fullName}"></b><br><span class="muted" th:text="${a.candidate.email}"></span></td><td th:text="${a.thesisSubject}"></td><td th:text="${a.type.label}"></td><td><span class="badge" th:text="${a.status.label}"></span></td><td><!-- Formulaire envoyé au contrôleur Spring correspondant. -->
+<form th:action="@{/director/registration/{id}/approve(id=${a.id})}" method="post" class="inline"><!-- Champ de saisie lié au formulaire. -->
+<input name="note" placeholder="Avis scientifique"><!-- Bouton d'action, parfois protégé par une confirmation JavaScript. -->
+<button class="success-btn" data-confirm="Confirmer l'avis favorable ?">Avis favorable</button></form><!-- Formulaire envoyé au contrôleur Spring correspondant. -->
+<form th:action="@{/director/registration/{id}/reject(id=${a.id})}" method="post" class="inline"><!-- Champ de saisie lié au formulaire. -->
+<input name="note" placeholder="Motif"><!-- Bouton d'action, parfois protégé par une confirmation JavaScript. -->
+<button class="danger" data-confirm="Confirmer le refus du dossier ?">Refuser</button></form></td></tr><tr th:if="${#lists.isEmpty(applications)}"><td colspan="5" class="muted">Aucun dossier affecté.</td></tr></tbody></table></div>
+<!-- Barre de titre et de recherche pour filtrer les données affichées. -->
+<div class="toolbar"><div><h2>Soutenances et proposition du jury</h2><p class="muted">Composition du jury avant vérification administrative finale.</p></div><div class="searchbox"><input data-filter-target="#director-defenses" placeholder="Rechercher une soutenance..."></div></div>
+<div class="grid" id="director-defenses"><!-- Carte affichant un élément métier : dossier, soutenance ou action. -->
+<article class="card feature" data-filter-item th:each="d : ${defenses}"><div class="actions" style="justify-content:space-between"><h3 th:text="${d.candidate.fullName}">Doctorant</h3><span class="badge" th:text="${d.status.label}"></span></div><p th:text="${d.thesisTitle}"></p><div class="checklist"><div class="check"><span>Prérequis</span><span th:class="${d.prerequisitesMet() ? 'pill ok' : 'pill no'}" th:text="${d.prerequisitesMet() ? 'OK' : 'Incomplets'}"></span></div><div class="check"><span>Jury proposé</span><span class="pill ok" th:text="${#lists.size(d.juryMembers)} + ' membre(s)'"></span></div><div class="check"><span>Rapports</span><span th:class="${d.favorableReports ? 'pill ok' : 'pill warn'}" th:text="${d.favorableReports ? 'Favorables' : 'À recevoir'}"></span></div></div><a class="btn" th:href="@{/director/defense/{id}/jury(id=${d.id})}">Composer / compléter le jury</a></article><p th:if="${#lists.isEmpty(defenses)}" class="empty card">Aucune demande de soutenance affectée.</p></div>
+</main></body></html>

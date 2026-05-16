@@ -1,0 +1,26 @@
+<!doctype html>
+<!-- Page de création d'un compte doctorant. -->
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<!-- Le head est récupéré depuis le fragment commun pour éviter la répétition. -->
+<head th:replace="~{fragments/layout :: head('Créer un compte')}"></head>
+<!-- Début du corps de la page visible par l'utilisateur. -->
+<body class="auth">
+<div class="auth-card">
+  <div class="brand" style="margin-bottom:24px"><span class="logo">DF</span><span><b>DoctoratFlow Pro</b><small>Nouveau candidat</small></span></div>
+  <h1>Créer un compte doctorant</h1>
+  <p class="muted">Le compte créé reçoit automatiquement le rôle Doctorant. L'administration peut ensuite gérer les rôles.</p>
+  <!-- Formulaire envoyé au contrôleur Spring correspondant. -->
+<form th:action="@{/register}" th:object="${user}" method="post" class="form">
+    <label>Nom complet</label><!-- Champ de saisie lié au formulaire. -->
+<input th:field="*{fullName}" required>
+    <label>Email</label><!-- Champ de saisie lié au formulaire. -->
+<input th:field="*{email}" type="email" required>
+    <label>Mot de passe</label><!-- Champ de saisie lié au formulaire. -->
+<input th:field="*{password}" type="password" required>
+    <!-- Bouton d'action, parfois protégé par une confirmation JavaScript. -->
+<button class="primary">Créer le compte</button>
+  </form>
+  <a class="muted" th:href="@{/login}">Déjà inscrit ? Se connecter →</a>
+</div>
+</body>
+</html>

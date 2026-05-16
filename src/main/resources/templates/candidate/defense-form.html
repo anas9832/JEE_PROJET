@@ -1,0 +1,22 @@
+<!doctype html>
+<!-- Formulaire de demande de soutenance. --><html lang="fr" xmlns:th="http://www.thymeleaf.org"><!-- Le head est récupéré depuis le fragment commun pour éviter la répétition. -->
+<head th:replace="~{fragments/layout :: head('Demande soutenance')}"></head><!-- Début du corps de la page visible par l'utilisateur. -->
+<body><div th:replace="~{fragments/layout :: nav}"></div><main class="container narrow"><!-- Bandeau principal de la page avec le titre et les indicateurs importants. -->
+<section class="hero"><div><span class="eyebrow">🎤 Pré-soutenance</span><h1>Demande de soutenance</h1><p>Le système vérifie automatiquement les articles, conférences et heures de formation avant soumission.</p></div></section>
+<!-- Grille à deux colonnes pour organiser les formulaires et les listes. -->
+<div class="grid-2"><!-- Formulaire envoyé au contrôleur Spring correspondant. -->
+<form th:action="@{/candidate/defense}" th:object="${defense}" method="post" enctype="multipart/form-data" class="form card">
+<div class="form-card-title"><h2>Prérequis académiques</h2><span class="pill ok">2 / 2 / 200</span></div>
+<label>Titre de la thèse</label><textarea th:field="*{thesisTitle}" placeholder="Titre final ou provisoire de la thèse" required></textarea>
+<label>Directeur de thèse</label><!-- Liste de choix alimentée par les données du contrôleur. -->
+<select name="directorId" required><option th:each="d : ${directors}" th:value="${d.id}" th:text="${d.fullName}"></option></select>
+<div class="field-grid"><div><label>Articles journaux Q1/Q2</label><!-- Champ de saisie lié au formulaire. -->
+<input th:field="*{journalQ12Articles}" type="number" min="0" required></div><div><label>Conférences ou équivalent</label><!-- Champ de saisie lié au formulaire. -->
+<input th:field="*{conferences}" type="number" min="0" required></div></div>
+<label>Heures de formation doctorale</label><!-- Champ de saisie lié au formulaire. -->
+<input th:field="*{trainingHours}" type="number" min="0" required>
+<div class="checklist"><div class="check"><span>Minimum articles Q1/Q2</span><span class="pill ok">2</span></div><div class="check"><span>Minimum conférences</span><span class="pill ok">2</span></div><div class="check"><span>Formation doctorale</span><span class="pill ok">200h</span></div></div>
+<h3>Documents obligatoires</h3><div class="upload-grid"><label class="upload-zone">Rapport / manuscrit de thèse<input type="file" name="manuscript" accept="application/pdf,image/*"><span class="file-name">Aucun fichier sélectionné</span></label><label class="upload-zone">Rapport anti-plagiat<input type="file" name="antiplagiarism" accept="application/pdf,image/*"><span class="file-name">Aucun fichier sélectionné</span></label><label class="upload-zone">Rapport publications<input type="file" name="publicationsReport" accept="application/pdf,image/*"><span class="file-name">Aucun fichier sélectionné</span></label><label class="upload-zone">Attestations de formation<input type="file" name="trainingCertificates" accept="application/pdf,image/*"><span class="file-name">Aucun fichier sélectionné</span></label></div>
+<!-- Bouton d'action, parfois protégé par une confirmation JavaScript. -->
+<button class="primary">Soumettre la demande</button></form>
+<aside class="card sticky-side"><h2>Logique automatique</h2><p class="muted">Si les seuils ne sont pas atteints, la demande reste en brouillon au lieu d'être envoyée au circuit directeur/admin.</p><div class="workflow"><div class="workflow-step done"><b>Prérequis</b><span class="muted">2 Q1/Q2, 2 conférences, 200h</span></div><div class="workflow-step"><b>Jury</b><span class="muted">Proposition par le directeur</span></div><div class="workflow-step"><b>Rapports</b><span class="muted">Favorables avant autorisation</span></div><div class="workflow-step"><b>Planning</b><span class="muted">Date + salle par l'administration</span></div></div></aside></div></main></body></html>

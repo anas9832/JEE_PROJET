@@ -1,0 +1,18 @@
+<!doctype html>
+<!-- Formulaire de composition du jury de soutenance. -->
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<!-- Le head est récupéré depuis le fragment commun pour éviter la répétition. -->
+<head th:replace="~{fragments/layout :: head('Composition du jury')}"></head>
+<!-- Début du corps de la page visible par l'utilisateur. -->
+<body><div th:replace="~{fragments/layout :: nav}"></div><main class="container narrow">
+<!-- Bandeau principal de la page avec le titre et les indicateurs importants. -->
+<section class="hero"><div><h1>Proposition du jury</h1><p th:text="${defense.thesisTitle}"></p></div><!-- Petites statistiques affichées à droite du bandeau. -->
+<div class="hero-kpis"><div class="mini"><b th:text="${#lists.size(defense.juryMembers)}">0</b><span>Membres proposés</span></div><div class="mini"><b th:text="${defense.status.label}">Statut</b><span>Workflow</span></div></div></section>
+<!-- Grille à deux colonnes pour organiser les formulaires et les listes. -->
+<div class="grid-2"><section class="card"><h2>Ajouter un membre</h2><!-- Formulaire envoyé au contrôleur Spring correspondant. -->
+<form th:action="@{/director/defense/{id}/jury(id=${defense.id})}" th:object="${juryMember}" method="post" class="form"><label>Nom complet</label><!-- Champ de saisie lié au formulaire. -->
+<input th:field="*{fullName}" placeholder="Pr. Nom Prénom" required><label>Institution</label><!-- Champ de saisie lié au formulaire. -->
+<input th:field="*{institution}" placeholder="Université / établissement" required><label>Rôle dans le jury</label><!-- Liste de choix alimentée par les données du contrôleur. -->
+<select th:field="*{roleInJury}"><option>Président</option><option>Rapporteur</option><option>Examinateur</option><option>Invité</option></select><!-- Bouton d'action, parfois protégé par une confirmation JavaScript. -->
+<button class="primary">Ajouter au jury</button></form></section><section class="card"><h2>Jury actuel</h2><div class="checklist"><div class="check" th:each="m : ${defense.juryMembers}"><span><b th:text="${m.fullName}"></b><br><span class="muted" th:text="${m.institution}"></span></span><span class="pill ok" th:text="${m.roleInJury}"></span></div><div th:if="${#lists.isEmpty(defense.juryMembers)}" class="muted">Aucun membre ajouté.</div></div></section></div>
+</main></body></html>
